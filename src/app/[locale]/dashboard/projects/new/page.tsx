@@ -3,9 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { ProjectForm } from "@/components/ProjectForm";
 import { AnimatedPage } from "@/components/AnimatedPage";
 
-export default async function NewProjectPage(props: {
+export default async function NewProjectPage(props: Readonly<{
   params: Promise<{ locale: string }>;
-}) {
+}>) {
   const { locale } = await props.params;
   
   const supabase = await createClient();

@@ -6,9 +6,9 @@ import { AnimatedPage } from "@/components/AnimatedPage";
 import { ProjectsCalendar } from "@/components/ProjectsCalendar";
 import { AnalyticsCharts } from "@/components/AnalyticsCharts";
 
-export default async function DashboardPage(props: {
+export default async function DashboardPage(props: Readonly<{
   params: Promise<{ locale: string }>;
-}) {
+}>) {
   const { locale } = await props.params;
   const supabase = await createClient();
   const {

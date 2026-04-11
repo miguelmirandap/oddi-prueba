@@ -1,11 +1,11 @@
-import Link from "next/link";
+
 import { createClient } from "@/lib/supabase/server";
 import { fetchUserProjects } from "@/lib/projects";
 import { ProjectsPageClient } from "@/components/ProjectsPageClient";
 
-export default async function ProjectsPage(props: {
+export default async function ProjectsPage(props: Readonly<{
   params: Promise<{ locale: string }>;
-}) {
+}>) {
   const { locale } = await props.params;
   
   const supabase = await createClient();

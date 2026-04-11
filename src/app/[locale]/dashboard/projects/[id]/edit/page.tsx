@@ -8,7 +8,7 @@ interface EditProjectPageProps {
   params: Promise<{ id: string; locale: string }>;
 }
 
-export default async function EditProjectPage({ params }: EditProjectPageProps) {
+export default async function EditProjectPage({ params }: Readonly<EditProjectPageProps>) {
   const { id, locale } = await params;
   
   const supabase = await createClient();

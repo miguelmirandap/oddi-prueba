@@ -2,12 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 
-export async function updateSession(request: NextRequest | NextResponse) {
-  if (request instanceof NextResponse) {
-    return request;
-  }
-
-  const response = NextResponse.next({
+export async function updateSession(request: NextRequest, baseResponse?: NextResponse) {
+  const response = baseResponse ?? NextResponse.next({
     request: { headers: request.headers },
   });
 
@@ -24,9 +20,15 @@ export async function updateSession(request: NextRequest | NextResponse) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
-        cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options as Record<string, unknown>)
-        );
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, {
+            ...(options as Record<string, unknown>),
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/",
+          });
+        });
       },
     },
   });
@@ -45,16 +47,26 @@ export async function updateSession(request: NextRequest | NextResponse) {
     const redirectUrl = new URL("/es/login", request.url);
     redirectUrl.searchParams.set("redirectTo", pathname);
     const redirectResponse = NextResponse.redirect(redirectUrl);
-    response.headers.forEach((v, k) => {
-      if (k.toLowerCase() === "set-cookie") redirectResponse.headers.append(k, v);
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
     });
     return redirectResponse;
   }
 
   if (isAuthPage && user) {
     const redirectResponse = NextResponse.redirect(new URL("/es/dashboard", request.url));
-    response.headers.forEach((v, k) => {
-      if (k.toLowerCase() === "set-cookie") redirectResponse.headers.append(k, v);
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
     });
     return redirectResponse;
   }

@@ -10,7 +10,7 @@ interface TasksPageProps {
   params: Promise<{ id: string; locale: string }>;
 }
 
-export default async function TasksPage({ params }: TasksPageProps) {
+export default async function TasksPage({ params }: Readonly<TasksPageProps>) {
   const { id, locale } = await params;
 
   const supabase = await createClient();
@@ -49,7 +49,7 @@ export default async function TasksPage({ params }: TasksPageProps) {
 
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-black">
-            Tareas de "{project.title}"
+            Tareas de &quot;{project.title}&quot;
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
             Organiza y controla las tareas de tu proyecto
