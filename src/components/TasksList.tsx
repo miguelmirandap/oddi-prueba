@@ -25,6 +25,18 @@ export function TasksList({ tasks: initialTasks, onTasksChange }: TasksListProps
   };
 
   const completedCount = tasks.filter((t) => t.completed).length;
+  const progressClass =
+    tasks.length === 0
+      ? "w-0"
+      : completedCount / tasks.length >= 1
+        ? "w-full"
+        : completedCount / tasks.length >= 0.75
+          ? "w-3/4"
+          : completedCount / tasks.length >= 0.5
+            ? "w-1/2"
+            : completedCount / tasks.length >= 0.25
+              ? "w-1/4"
+              : "w-0";
 
   return (
     <div className="space-y-4">
@@ -34,10 +46,7 @@ export function TasksList({ tasks: initialTasks, onTasksChange }: TasksListProps
             {completedCount} de {tasks.length} completadas
           </span>
           <div className="h-2 w-32 overflow-hidden rounded-full bg-zinc-200">
-            <div
-              className="h-full bg-purple-600 transition-all"
-              style={{ width: `${(completedCount / tasks.length) * 100}%` }}
-            />
+            <div className={`h-full bg-purple-600 transition-all ${progressClass}`} />
           </div>
         </div>
       )}

@@ -20,7 +20,13 @@ export async function createClient() {
       setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options ?? {})
+            cookieStore.set(name, value, {
+              ...(options ?? {}),
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: "lax",
+              path: "/",
+            })
           );
         } catch {
           // En Server Components no se pueden setear cookies, pero sí en Actions y Route Handlers.
